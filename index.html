@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小绿芽工作台 · Mint Garden</title>
+<style>
+:root{
+  --bg1:#f2fbf3; --bg2:#e4f6e8; --bg3:#f7fdf6;
+  --mint-50:#f4fbf5; --mint-100:#e5f6e9; --mint-200:#c9ecd3; --mint-300:#a3dfb5;
+  --mint-400:#74c992; --mint-500:#4eb477; --mint-600:#359663; --mint-700:#246b47;
+  --ink:#2c4d3a; --ink-2:#5d7f69; --ink-3:#8aa896;
+  --card:#ffffff; --line:#dcefe1; --line-2:#eaf6ec;
+  --sun:#ffd98a; --peach:#ffc9b5; --rose:#ffc7d4; --sky:#c9e7ff; --lilac:#e2d9ff;
+  --shadow:0 10px 30px rgba(63,138,92,.08);
+  --shadow-sm:0 4px 14px rgba(63,138,92,.07);
+  --r-lg:24px; --r-md:18px; --r-sm:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  font-family:"Nunito","Quicksand","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%,rgba(163,223,181,.35) 0,transparent 30%),
+    radial-gradient(circle at 88% 82%,rgba(201,236,211,.45) 0,transparent 32%),
+    linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 52%,var(--bg3) 100%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;height:auto}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#c6e6cf;border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+
+.app{display:flex;min-height:100vh}
+
+/* ---------- Sidebar ---------- */
+.sidebar{
+  width:246px;flex:0 0 246px;position:sticky;top:0;height:100vh;
+  background:linear-gradient(180deg,#ffffff 0%,#f5fcf6 100%);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:22px 14px 16px;
+  box-shadow:6px 0 28px rgba(75,145,99,.04);z-index:20;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 16px}
+.brand-mascot{width:46px;height:46px;flex:0 0 46px;filter:drop-shadow(0 4px 8px rgba(78,180,119,.2));animation:bob 4s ease-in-out infinite}
+.brand-title{font-size:16px;font-weight:800;letter-spacing:.3px;line-height:1.25}
+.brand-sub{font-size:10.5px;color:var(--ink-3);letter-spacing:.8px;margin-top:2px}
+.home-btn{
+  display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border-radius:15px;
+  background:linear-gradient(135deg,var(--mint-400),var(--mint-500));color:#fff;font-weight:700;font-size:14px;
+  box-shadow:0 6px 16px rgba(78,180,119,.25);transition:transform .18s,box-shadow .18s;margin-bottom:16px;
+}
+.home-btn:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(78,180,119,.32)}
+.home-btn.active{box-shadow:0 0 0 3px #d8f3e0,0 8px 20px rgba(78,180,119,.32)}
+.home-btn .ico{width:20px;height:20px}
+.nav-label{font-size:11px;color:var(--ink-3);font-weight:700;letter-spacing:1.2px;padding:0 12px 8px}
+.nav-list{display:flex;flex-direction:column;gap:5px;overflow-y:auto;flex:1;padding-bottom:6px}
+.nav-item{
+  display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:14px;
+  color:var(--ink-2);font-size:13.5px;font-weight:700;text-align:left;position:relative;
+  transition:background .18s,color .18s,transform .18s;
+}
+.nav-item:hover{background:var(--mint-100);color:var(--mint-700);transform:translateX(2px)}
+.nav-item.active{background:linear-gradient(100deg,#dff5e5,#edfbf0);color:var(--mint-700)}
+.nav-item.active::before{content:"";position:absolute;left:0;top:22%;height:56%;width:4px;border-radius:0 4px 4px 0;background:var(--mint-500)}
+.nav-ico{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:var(--mint-100);transition:background .18s,transform .18s}
+.nav-ico svg{width:22px;height:22px}
+.nav-item:hover .nav-ico,.nav-item.active .nav-ico{background:#ffffff;transform:rotate(-4deg) scale(1.05)}
+.nav-num{margin-left:auto;font-size:10px;color:var(--ink-3);font-weight:800;opacity:.75}
+.nav-item.active .nav-num{color:var(--mint-500)}
+.side-foot{margin-top:auto;padding:12px 8px 0;border-top:1px dashed var(--line)}
+.save-badge{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink-2);font-weight:600;margin-bottom:9px}
+.save-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--mint-400);box-shadow:0 0 0 3px #dff5e5;animation:pulse 2.4s infinite}
+.side-mini{width:100%;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700;color:var(--ink-2);transition:.18s}
+.side-mini:hover{background:var(--mint-100);color:var(--mint-700);border-color:var(--mint-300)}
+
+/* ---------- Main ---------- */
+.main{flex:1;min-width:0;padding:26px 34px 60px;max-width:1440px;margin:0 auto;width:100%}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.page-title{font-size:25px;font-weight:800;margin:0;letter-spacing:.2px;display:flex;align-items:center;gap:10px}
+.page-title .title-ico{width:36px;height:36px;border-radius:12px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+.page-title .title-ico svg{width:23px;height:23px}
+.page-sub{margin:5px 0 0 46px;font-size:12.5px;color:var(--ink-3);font-weight:600}
+.top-right{display:flex;align-items:center;gap:10px}
+.chip{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.85);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink-2);box-shadow:var(--shadow-sm)}
+.chip.saved{color:var(--mint-600)}
+.chip .mini-dot{width:7px;height:7px;border-radius:50%;background:var(--mint-400)}
+.view{animation:fadeUp .32s ease both}
+
+/* ---------- Cards & Layout ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.card-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;margin:0}
+.card-title .badge-emoji{font-size:16px}
+.card-sub{font-size:11.5px;color:var(--ink-3);font-weight:600;margin:2px 0 0}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spacer{flex:1}
+.muted{color:var(--ink-3)}
+.empty{text-align:center;padding:28px 14px;color:var(--ink-3);font-size:13px;font-weight:600}
+.empty .empty-ico{font-size:30px;display:block;margin-bottom:8px;opacity:.75}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:12px;font-size:13px;font-weight:800;transition:transform .16s,box-shadow .16s,background .16s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn-primary{background:linear-gradient(135deg,var(--mint-400),var(--mint-500));color:#fff;box-shadow:0 5px 14px rgba(78,180,119,.25)}
+.btn-primary:hover{box-shadow:0 8px 18px rgba(78,180,119,.32)}
+.btn-soft{background:var(--mint-100);color:var(--mint-700)}
+.btn-soft:hover{background:var(--mint-200)}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink-2)}
+.btn-ghost:hover{border-color:var(--mint-300);background:var(--mint-50);color:var(--mint-700)}
+.btn-danger{background:#fff1f1;color:#d97a7a}
+.btn-danger:hover{background:#ffe3e3}
+.btn-sm{padding:6px 11px;font-size:11.5px;border-radius:10px}
+.icon-btn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--ink-3);font-size:14px;transition:.16s;flex:0 0 30px}
+.icon-btn:hover{background:var(--mint-100);color:var(--mint-700)}
+.icon-btn.del:hover{background:#ffecec;color:#d97a7a}
+
+/* ---------- Forms ---------- */
+.input,.select,.textarea{
+  width:100%;padding:10px 13px;border-radius:12px;border:1.5px solid var(--line);
+  background:#fbfefb;font-size:13px;font-weight:600;outline:none;transition:border-color .16s,box-shadow .16s,background .16s;
+}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--mint-400);background:#fff;box-shadow:0 0 0 3px rgba(116,201,146,.16)}
+.input::placeholder,.textarea::placeholder{color:#b3c8ba;font-weight:500}
+.textarea{min-height:92px;resize:vertical;line-height:1.6}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:11.5px;color:var(--ink-2);font-weight:800;padding-left:2px}
+.form-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.form-row .field{flex:1;min-width:130px}
+.form-row .field.grow{flex:2.4}
+.seg{display:inline-flex;padding:3px;background:var(--mint-50);border:1px solid var(--line);border-radius:12px;gap:3px}
+.seg button{padding:7px 13px;border-radius:9px;font-size:12px;font-weight:800;color:var(--ink-2);transition:.16s}
+.seg button.on{background:#fff;color:var(--mint-700);box-shadow:var(--shadow-sm)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip-opt{padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--mint-50);border:1px solid var(--line);color:var(--ink-2);transition:.16s}
+.chip-opt:hover,.chip-opt.on{background:var(--mint-200);border-color:var(--mint-400);color:var(--mint-700)}
+
+/* ---------- Hero / Home ---------- */
+.hero{display:grid;grid-template-columns:1.15fr .95fr;gap:18px;margin-bottom:18px}
+.hero-clock{
+  background:linear-gradient(135deg,#e6f8e9 0%,#f6fdf7 60%,#fff 100%);
+  border:1px solid #d1edda;padding:26px 28px;position:relative;
+}
+.hero-clock::after{content:"";position:absolute;right:-30px;bottom:-40px;width:170px;height:170px;border-radius:50%;background:rgba(163,223,181,.22)}
+.hero-deco{position:absolute;right:22px;top:18px;opacity:.85;animation:float 5s ease-in-out infinite}
+.greet{font-size:14px;font-weight:800;color:var(--mint-600);display:flex;align-items:center;gap:7px}
+.clock{font-size:56px;font-weight:800;letter-spacing:-2px;line-height:1.12;margin:8px 0 4px;color:var(--mint-700);font-variant-numeric:tabular-nums}
+.clock .sec{font-size:24px;color:var(--mint-400);letter-spacing:0;margin-left:3px}
+.date-line{font-size:13px;color:var(--ink-2);font-weight:700;margin-bottom:20px}
+.checkin-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.checkin-btn{padding:12px 22px;font-size:14px;border-radius:15px}
+.checkin-btn.done{background:linear-gradient(135deg,#d8f2df,#eaf9ed);color:var(--mint-700);border:1px solid var(--mint-300);box-shadow:none;cursor:default}
+.checkin-meta{display:flex;gap:14px;flex-wrap:wrap}
+.meta-pill{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--ink-2);background:rgba(255,255,255,.8);padding:6px 11px;border-radius:10px;border:1px solid #e0f1e4}
+.meta-pill b{color:var(--mint-600);font-size:14px}
+.hero-quote{
+  background:linear-gradient(135deg,#fffdf5 0%,#f2fbf3 100%);border:1px solid #e6f0df;
+  display:flex;flex-direction:column;justify-content:space-between;min-height:232px;
+}
+.quote-mark{font-size:38px;line-height:1;color:var(--mint-300);font-weight:800}
+.quote-zh{font-size:17px;font-weight:800;line-height:1.65;margin:8px 0 10px;color:var(--ink)}
+.quote-en{font-size:12.5px;line-height:1.7;color:var(--ink-2);font-style:italic;font-weight:600}
+.quote-foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.quote-tag{font-size:11px;font-weight:800;color:var(--mint-600);background:var(--mint-100);padding:4px 10px;border-radius:99px}
+
+/* ---------- Stats ---------- */
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;transition:transform .2s}
+.stat:hover{transform:translateY(-2px)}
+.stat::before{content:"";position:absolute;width:74px;height:74px;border-radius:50%;right:-20px;top:-24px;background:var(--mint-100);opacity:.8}
+.stat-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:var(--mint-100);margin-bottom:10px;position:relative;z-index:1}
+.stat-label{font-size:11.5px;color:var(--ink-3);font-weight:800;position:relative;z-index:1}
+.stat-val{font-size:25px;font-weight:800;color:var(--mint-700);margin-top:3px;line-height:1.2;position:relative;z-index:1}
+.stat-val small{font-size:12px;font-weight:700;color:var(--ink-3);margin-left:3px}
+.stat-note{font-size:11px;color:var(--ink-3);margin-top:4px;font-weight:600;position:relative;z-index:1}
+.stat.s-un .stat-icon{background:#fff3d9}.stat.s-un::before{background:#fff3d9}.stat.s-un .stat-val{color:#c48a34}
+.stat.s-pink .stat-icon{background:#ffe9ef}.stat.s-pink::before{background:#ffe9ef}.stat.s-pink .stat-val{color:#d27890}
+.stat.s-sky .stat-icon{background:#e3f2ff}.stat.s-sky::before{background:#e3f2ff}.stat.s-sky .stat-val{color:#4f93c4}
+
+/* ---------- List items ---------- */
+.list{display:flex;flex-direction:column;gap:8px}
+.item{
+  display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:14px;
+  background:#fbfefb;border:1px solid var(--line-2);transition:.16s;
+}
+.item:hover{background:#f4fbf5;border-color:var(--mint-200)}
+.item.done .item-text{text-decoration:line-through;color:var(--ink-3)}
+.item-text{font-size:13.5px;font-weight:700;flex:1;min-width:0;word-break:break-word}
+.item-meta{font-size:11px;color:var(--ink-3);font-weight:600;white-space:nowrap}
+.checkbox{
+  width:22px;height:22px;flex:0 0 22px;border-radius:8px;border:2px solid var(--mint-300);
+  background:#fff;display:grid;place-items:center;transition:.16s;font-size:13px;color:#fff;
+}
+.checkbox:hover{border-color:var(--mint-500);transform:scale(1.06)}
+.checkbox.on{background:var(--mint-500);border-color:var(--mint-500)}
+.tag{padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;background:var(--mint-100);color:var(--mint-700);white-space:nowrap}
+.tag.y{background:#fff2d8;color:#b9832d}.tag.p{background:#ffe9ef;color:#cf748e}
+.tag.b{background:#e3f2ff;color:#4e8ec0}.tag.l{background:#efe9ff;color:#8b74c9}
+.tag.o{background:#ffeee3;color:#c98451}
+
+/* ---------- Progress ---------- */
+.bar{height:9px;border-radius:99px;background:var(--mint-100);overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint-400),var(--mint-500));transition:width .4s ease}
+.bar.y > i{background:linear-gradient(90deg,#ffd98a,#f5b85c)}
+.bar.p > i{background:linear-gradient(90deg,#ffc7d4,#f08faa)}
+.bar.b > i{background:linear-gradient(90deg,#a8d8ff,#6eb3e8)}
+.ring-wrap{display:flex;align-items:center;gap:14px}
+.ring{position:relative;width:74px;height:74px;flex:0 0 74px}
+.ring svg{transform:rotate(-90deg)}
+.ring-label{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:800;color:var(--mint-700)}
+.week-bars{display:flex;align-items:flex-end;gap:10px;height:92px;padding-top:6px}
+.wb{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.wb-bar{width:100%;max-width:32px;border-radius:9px 9px 5px 5px;background:linear-gradient(180deg,var(--mint-400),var(--mint-300));min-height:5px;transition:height .35s}
+.wb-bar.zero{background:#e7f3e9}
+.wb-lbl{font-size:10.5px;color:var(--ink-3);font-weight:800}
+.wb-val{font-size:10px;color:var(--mint-600);font-weight:800}
+
+/* ---------- Notes ---------- */
+.note-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.note{border-radius:18px;padding:16px;border:1px solid rgba(0,0,0,.04);box-shadow:var(--shadow-sm);min-height:140px;display:flex;flex-direction:column;gap:7px;position:relative;transition:transform .18s,box-shadow .18s}
+.note:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(63,138,92,.12)}
+.note.c-green{background:#eaf9ed}.note.c-yellow{background:#fff8df}.note.c-pink{background:#ffedf2}
+.note.c-blue{background:#e9f5ff}.note.c-lilac{background:#f2edff}
+.note-title{font-size:14px;font-weight:800;line-height:1.4;word-break:break-word}
+.note-body{font-size:12px;line-height:1.65;color:var(--ink-2);white-space:pre-wrap;word-break:break-word;flex:1}
+.note-foot{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--ink-3);font-weight:700;margin-top:6px}
+.pin-star{color:#e5a93c}
+
+/* ---------- Concert tickets ---------- */
+.ticket-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:15px}
+.ticket{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-sm);position:relative;transition:transform .18s}
+.ticket:hover{transform:translateY(-3px)}
+.ticket-top{background:linear-gradient(135deg,#e4f7e8,#f4fbf4);padding:15px 17px;border-bottom:1.5px dashed var(--mint-300);position:relative}
+.ticket-top::before,.ticket-top::after{content:"";position:absolute;bottom:-8px;width:16px;height:16px;border-radius:50%;background:var(--bg2);border:1px solid var(--line)}
+.ticket-top::before{left:-9px}.ticket-top::after{right:-9px}
+.ticket-artist{font-size:16px;font-weight:800;color:var(--mint-700)}
+.ticket-title{font-size:12px;color:var(--ink-2);font-weight:700;margin-top:3px}
+.ticket-body{padding:13px 17px 15px;font-size:12px;color:var(--ink-2);font-weight:600;display:flex;flex-direction:column;gap:6px}
+.ticket-foot{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:10px;border-top:1px dashed var(--line-2)}
+.countdown{background:var(--mint-100);color:var(--mint-700);padding:4px 9px;border-radius:99px;font-size:10.5px;font-weight:800}
+
+/* ---------- Flashcard ---------- */
+.flashcard{
+  background:linear-gradient(135deg,#e9f9ed,#fffdf5);border:1.5px solid var(--mint-300);
+  border-radius:20px;padding:26px;text-align:center;box-shadow:var(--shadow);
+}
+.flash-word{font-size:30px;font-weight:800;color:var(--mint-700);letter-spacing:.5px}
+.flash-meaning{font-size:15px;font-weight:700;margin-top:10px;color:var(--ink)}
+.flash-example{font-size:12px;color:var(--ink-2);font-style:italic;margin-top:8px;line-height:1.6}
+
+/* ---------- Modal / Toast ---------- */
+.modal-wrap{position:fixed;inset:0;background:rgba(38,74,52,.32);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:100;padding:18px;animation:fadeIn .18s}
+.hidden{display:none!important}
+.modal{background:#fff;border-radius:24px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(35,85,55,.2);width:min(520px,100%);max-height:88vh;overflow-y:auto;padding:24px 26px;animation:popIn .22s ease}
+.modal h3{margin:0 0 4px;font-size:18px;font-weight:800}
+.modal .modal-sub{font-size:12px;color:var(--ink-3);font-weight:600;margin:0 0 18px}
+#toastWrap{position:fixed;right:22px;bottom:22px;display:flex;flex-direction:column;gap:9px;z-index:200}
+.toast{background:#fff;border:1px solid var(--mint-200);border-left:4px solid var(--mint-400);color:var(--ink);padding:11px 16px;border-radius:13px;font-size:13px;font-weight:800;box-shadow:0 10px 28px rgba(48,110,72,.15);animation:slideIn .25s ease;max-width:320px}
+.toast.warn{border-left-color:#f0b46b}
+
+/* ---------- Animations ---------- */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(6deg)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px #dff5e5}50%{box-shadow:0 0 0 6px rgba(163,223,181,.35)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pop{animation:pop .35s ease}
+@keyframes petalFall{
+  0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.6)}
+}
+.fx-layer{position:fixed;inset:0;pointer-events:none;z-index:150;overflow:hidden}
+.fx-petal{position:fixed;font-size:18px;line-height:1;animation:petalFall 1.15s cubic-bezier(.2,.6,.3,1) forwards}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2.5px solid var(--mint-400);outline-offset:2px}
+.nav-item.active .nav-ico{animation:pop .35s ease}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .brand-mascot,.hero-deco{animation:none}
+}
+
+/* ---------- Responsive（任何宽度下始终保持左侧纵向导航） ---------- */
+@media(max-width:1080px){
+  .sidebar{width:210px;flex-basis:210px;padding:18px 10px 14px}
+  .brand-sub{display:none}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{grid-template-columns:1fr}
+  .main{padding:22px 20px 50px}
+}
+@media(max-width:860px){
+  .sidebar{width:132px;flex-basis:132px;padding:14px 8px 12px}
+  .brand{justify-content:center;padding:0 0 12px}
+  .brand-mascot{width:38px;height:38px;flex-basis:38px}
+  .brand-title{font-size:11px;text-align:center;line-height:1.3}
+  .brand-sub{display:none}
+  .home-btn{justify-content:center;padding:10px 4px;font-size:11.5px;gap:5px}
+  .home-btn .ico{width:17px;height:17px}
+  .nav-label{text-align:center;font-size:9.5px;padding:0 0 6px}
+  .nav-list{gap:4px;overflow-y:auto}
+  .nav-item{flex-direction:column;justify-content:center;gap:3px;padding:8px 3px;font-size:10.5px;text-align:center}
+  .nav-item.active::before{top:18%;height:64%}
+  .nav-ico{width:32px;height:32px;flex-basis:32px}
+  .nav-ico svg{width:20px;height:20px}
+  .nav-num{display:none}
+  .side-foot{text-align:center;padding:10px 2px 0}
+  .save-badge{justify-content:center;font-size:9.5px;gap:4px;margin-bottom:7px}
+  .side-mini{font-size:10px;padding:7px 4px}
+  .main{padding:16px 12px 40px}
+  .g3,.g2{grid-template-columns:1fr}
+  .clock{font-size:40px}
+  .page-title{font-size:20px}
+  .page-title .title-ico{width:32px;height:32px}
+  .page-sub{margin-left:0}
+  .topbar{gap:10px}
+  .top-right{gap:6px}
+  .chip{font-size:11px;padding:6px 10px}
+}
+@media(max-width:520px){
+  .sidebar{width:104px;flex-basis:104px}
+  .nav-item{font-size:10px}
+  .nav-ico{width:28px;height:28px;flex-basis:28px}
+  .g4{grid-template-columns:1fr 1fr}
+  .stat{padding:12px}
+  .stat-val{font-size:20px}
+  .clock{font-size:34px}
+  .page-title{font-size:18px}
+  .card{padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-mascot" viewBox="0 0 64 64" aria-hidden="true">
+        <ellipse cx="32" cy="56" rx="20" ry="4" fill="#cdebd4" opacity=".7"/>
+        <path d="M32 20C21 20 14 28 14 39c0 10 8 16 18 16s18-6 18-16c0-11-7-19-18-19z" fill="#8ad9a4"/>
+        <path d="M32 22C24 20 21 12 24 8c5 1 9 6 9 13z" fill="#59b87b"/>
+        <path d="M33 22c8-3 15-2 17 2-3 6-10 8-16 6z" fill="#74c992"/>
+        <circle cx="25" cy="39" r="2.4" fill="#2c4d3a"/><circle cx="39" cy="39" r="2.4" fill="#2c4d3a"/>
+        <ellipse cx="19.5" cy="43.5" rx="3.4" ry="2" fill="#ffb6c4" opacity=".8"/>
+        <ellipse cx="44.5" cy="43.5" rx="3.4" ry="2" fill="#ffb6c4" opacity=".8"/>
+        <path d="M29 44q3 3 6 0" stroke="#2c4d3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <circle cx="50" cy="16" r="2" fill="#ffd98a"/><circle cx="12" cy="22" r="1.5" fill="#a3dfb5"/>
+      </svg>
+      <div>
+        <div class="brand-title">小绿芽工作台</div>
+        <div class="brand-sub">MINT GARDEN · MY SPACE</div>
+      </div>
+    </div>
+    <button class="home-btn" data-nav="home"><span class="ico" id="homeIco"></span>首页 · 我的桌面</button>
+    <div class="nav-label">我的功能 · 8</div>
+    <nav class="nav-list" id="navList"></nav>
+    <div class="side-foot">
+      <div class="save-badge"><span class="dot"></span>数据仅保存在本机</div>
+      <button class="side-mini" data-action="openSettings">⚙ 备份 / 导入</button>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title" id="pageTitle"></h1>
+        <p class="page-sub" id="pageSub"></p>
+      </div>
+      <div class="top-right">
+        <div class="chip" id="topDate"></div>
+        <div class="chip saved"><span class="mini-dot"></span>已自动保存</div>
+      </div>
+    </header>
+    <div class="view" id="view"></div>
+  </main>
+</div>
+<div id="modalWrap" class="modal-wrap hidden"></div>
+<div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+<div id="toastWrap"></div>
+
+<script>
+/* ==========================================================================
+   小绿芽工作台 · 纯本地单文件应用
+   所有数据存于浏览器 localStorage，不联网、不上传
+   ========================================================================== */
+'use strict';
+
+const STORAGE_KEY = 'mint_garden_workbench_v1';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => dstr(new Date());
+const parseD = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return dstr(d); };
+const dayDiff = (a, b) => Math.round((parseD(b) - parseD(a)) / 86400000);
+const monthOf = s => String(s).slice(0, 7);
+const WEEK = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+const WEEK_SHORT = ['日','一','二','三','四','五','六'];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const money = n => '¥' + Number(n || 0).toFixed(2);
+const sum = arr => arr.reduce((a, b) => a + Number(b || 0), 0);
+
+function streakOf(dates){
+  const set = new Set(dates);
+  let cur = today(), n = 0;
+  if (!set.has(cur)) cur = addDays(cur, -1);
+  while (set.has(cur)) { n++; cur = addDays(cur, -1); }
+  return n;
+}
+function totalMinutes(logs){
+  return sum(logs.map(x => x.minutes));
+}
+
+/* ---------- 每日激励语（中文 + 英文，按日期自动更新） ---------- */
+const QUOTES = [
+  ['今天多走一小步，明天就少慌一大步。', 'One small step today saves a big scramble tomorrow.'],
+  ['把日子过成自己喜欢的样子，慢慢来就好。', 'Shape your days into what you love, one gentle step at a time.'],
+  ['不必急着开花，先安心把根扎深。', 'No rush to bloom; first let your roots grow deep.'],
+  ['每一次打卡，都是给未来的自己盖一枚小印章。', 'Every check-in is a little stamp for your future self.'],
+  ['计划不用完美，开始就赢了一半。', 'A plan needn\'t be perfect; starting wins half the game.'],
+  ['学习像存钱，日积月累就会悄悄变富有。', 'Learning is like saving: small deposits quietly make you rich.'],
+  ['认真吃饭，好好睡觉，也是认真生活。', 'Eating well and sleeping well are also ways of living well.'],
+  ['别怕慢，只要别停下。', 'Don\'t fear going slowly — just don\'t stop.'],
+  ['今天背下的单词，会在某天替你开口说话。', 'The words you learn today will speak for you someday.'],
+  ['复盘不是自责，是给明天的自己铺路。', 'Review isn\'t self-blame; it\'s paving the road for tomorrow.'],
+  ['身体是陪你跑最久的伙伴，记得温柔待它。', 'Your body is the companion that runs longest with you — treat it kindly.'],
+  ['记下每一笔花费，也是记下认真生活的痕迹。', 'Tracking every expense is also tracing a life lived with care.'],
+  ['剪掉多余的，留下的才会发光。', 'Cut away the excess, and what remains will shine.'],
+  ['喜欢的事就大胆喜欢，演唱会见的那天值得等待。', 'Love what you love boldly; the concert day is worth waiting for.'],
+  ['备忘录里写着的小愿望，总有一天会实现。', 'Little wishes kept in notes will come true one day.'],
+  ['你比昨天更靠近目标一点点了。', 'You are a little closer to your goal than yesterday.'],
+  ['保持热爱，奔赴山海。', 'Keep your passion and head for the mountains and seas.'],
+  ['小小的坚持，会有大大的回响。', 'Small persistence makes a big echo.'],
+  ['不必和别人比速度，和昨天的自己握手就好。', 'No need to race others; just shake hands with yesterday\'s you.'],
+  ['把注意力放回当下，这一刻就足够好。', 'Bring your focus back to now; this moment is enough.'],
+  ['休息也是计划的一部分，别忘记给自己充电。', 'Rest is part of the plan — remember to recharge.'],
+  ['今天也要做自己宇宙里最亮的那颗小星星。', 'Today, be the brightest little star in your own universe.'],
+  ['一笔一画写下的笔记，都会变成底气。', 'Every note you write becomes quiet confidence.'],
+  ['允许自己有低谷，也记得抬头看光。', 'Allow yourself low days, and remember to look up at the light.'],
+  ['把大目标拆成小格子，一格一格点亮它。', 'Break big goals into tiny squares and light them up one by one.'],
+  ['今天的自律，是明天的自由。', 'Today\'s discipline is tomorrow\'s freedom.'],
+  ['有风的天气适合出发，没风的天气也适合出发。', 'Windy or calm, either way it\'s a good day to set off.'],
+  ['温柔地对待自己，也坚定地往前走。', 'Be gentle with yourself, and steady moving forward.'],
+  ['存下的不只是钱，还有选择生活的底气。', 'What you save isn\'t just money — it\'s the freedom to choose.'],
+  ['每一次提笔，都是和更好的自己约定。', 'Every time you pick up the pen, you make a date with a better you.'],
+  ['别把今天留给明天，明天也有它自己的事。', 'Don\'t leave today for tomorrow; tomorrow has its own plans.'],
+  ['慢慢积累的人，最后都走上了想去的路。', 'Those who accumulate patiently eventually reach the road they wanted.'],
+  ['愿你眼里有光，脚下有路，心里有盼头。', 'May light be in your eyes, a path under your feet, and hope in your heart.'],
+  ['完成比完美更重要，先做出来再变好。', 'Done beats perfect — make it first, then make it better.'],
+  ['把「我试试」变成「我做到了」。', 'Turn "I\'ll try" into "I did it."'],
+  ['今天也辛苦啦，记得给自己一个大大的赞。', 'You worked hard today too — give yourself a big pat on the back.']
+];
+
+/* ---------- 可爱图标 ---------- */
+const S = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const ICONS = {
+  home: S('<path d="M4 11.5 12 4l8 7.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#dff5e5"/><path d="M9.5 15.5q2.5 2 5 0"/><circle cx="9.2" cy="12.4" r=".8" fill="currentColor" stroke="none"/><circle cx="14.8" cy="12.4" r=".8" fill="currentColor" stroke="none"/>'),
+  plan: S('<rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="#e4f7e9"/><path d="M8 3v4M16 3v4M3.5 9.5h17"/><path d="m8.5 15 2 2 4.5-4.5" stroke="#4eb477" stroke-width="2"/>'),
+  english: S('<path d="M12 6.5C9.5 4.8 6.5 4.8 3.5 5.5v13c3-.7 6-.7 8.5 1 2.5-1.7 5.5-1.7 8.5-1v-13c-3-.7-6-.7-8.5 1z" fill="#fff1d9"/><path d="M12 6.5v13"/><path d="m6.3 10.5 2.4 4.3 2.4-4.3M7.3 12.4h2.8" stroke="#c48a34"/><path d="M16 9.5v5m-1.6-3.6h3.2" stroke="#4eb477"/>'),
+  review: S('<path d="m2.5 9 9.5-4.5L21.5 9 12 13.5z" fill="#e3f2ff"/><path d="M6.5 11.2v4.3c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-4.3"/><path d="M21.5 9v5.5"/><path d="m20 3 .6 1.5L22 5l-1.4.5L20 7l-.6-1.5L18 5l1.4-.5z" fill="#ffd98a" stroke="none"/>'),
+  fitness: S('<path d="M6.5 8.5v7M3.5 10v4M17.5 8.5v7M20.5 10v4M6.5 12h11" stroke-width="2.2"/><circle cx="12" cy="7" r="1.4" fill="#ffc7d4" stroke="none"/><path d="M10.5 15.2q1.5 1.3 3 0" stroke="#4eb477"/>'),
+  ledger: S('<path d="M4.5 12.5c0-3.6 3.3-6.2 7.5-6.2s7.5 2.6 7.5 6.2c0 2.6-1.8 4.5-4.3 5.2V20h-2.6v-1.8h-2.2V20H8v-2.3c-2-.7-3.5-2.6-3.5-5.2z" fill="#ffe9ef"/><path d="M9.5 8.5h4"/><circle cx="17.5" cy="6.2" r="2.2" fill="#ffd98a"/><circle cx="10" cy="12.8" r=".8" fill="currentColor" stroke="none"/><circle cx="14.5" cy="12.8" r=".8" fill="currentColor" stroke="none"/>'),
+  editing: S('<rect x="3" y="8" width="18" height="12.5" rx="2.5" fill="#efe9ff"/><path d="m3 10 18-3V5.5a1.5 1.5 0 0 0-1.5-1.5H4.5A1.5 1.5 0 0 0 3 5.5z" fill="#dcd0ff"/><path d="m10.5 12.5 4.5 2.2-4.5 2.2z" fill="#4eb477" stroke="none"/><path d="M7.5 6.5v3M12 5.6v3M16.5 4.8v3"/>'),
+  memo: S('<path d="M5 3.5h14v11.5l-4.5 4.5H5a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 5 3.5z" fill="#fff8df"/><path d="M14.5 19.5V15H19"/><path d="M7.5 8.5h8M7.5 12h5.5"/><circle cx="12" cy="3.5" r="2" fill="#ffb6c4"/>'),
+  concert: S('<path d="M3 7.5A2 2 0 0 1 5 5.5h14a2 2 0 0 1 2 2V10a2 2 0 0 0 0 4v2.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V14a2 2 0 0 0 0-4z" fill="#e9f5ff"/><path d="M9 6v12" stroke-dasharray="2 2"/><path d="m14 9.5 3 2.5-3 2.5z" fill="#4eb477" stroke="none"/><path d="m16.5 4 .5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z" fill="#ffd98a" stroke="none"/>')
+};
+
+const NAV = [
+  { id:'plan',    name:'每日计划', sub:'把今天拆成一小格一小格，逐格点亮 ✨', ico:'plan' },
+  { id:'english', name:'英语学习', sub:'每天一点点，单词和语感都会悄悄长大 📚', ico:'english' },
+  { id:'review',  name:'期末复习', sub:'倒计时进行中，稳稳推进每一个章节 🎓', ico:'review' },
+  { id:'fitness', name:'锻炼身体', sub:'动起来！身体是陪你最久的小伙伴 🏃', ico:'fitness' },
+  { id:'ledger',  name:'记账簿',   sub:'记录每一笔，也记录认真生活的痕迹 🐷', ico:'ledger' },
+  { id:'editing', name:'剪辑学习', sub:'剪掉多余的，让创意发光 ✂️', ico:'editing' },
+  { id:'memo',    name:'备忘录',   sub:'随手接住每一个灵感与小愿望 📝', ico:'memo' },
+  { id:'concert', name:'演唱会',   sub:'把想见的人和最亮的灯，都放进清单里 🎤', ico:'concert' }
+];
+
+/* ---------- 状态与本地存储 ---------- */
+let state = null;
+let currentView = 'home';
+let ui = { planFilter:'all', ledgerType:'expense', ledgerMonth:monthOf(today()), memoQuery:'', memoColor:'all',
+           concertFilter:'all', wordFilter:'all', flashcard:null, planTemplateOpen:false };
+
+function defaultState(){
+  return {
+    version:1, createdAt:new Date().toISOString(),
+    checkins:[], quoteOverride:null,
+    settings:{ dailyTemplate:['晨间阅读 20 分钟','整理今日待办','睡前复盘 5 分钟'] },
+    plans:{},
+    english:{ daily:{}, words:[], logs:[] },
+    review:{
+      exam:{ name:'期末考试', date:addDays(today(), 30) },
+      subjects:[
+        { id:uid(), name:'高数', color:'b', chapters:[{id:uid(),title:'第一章 函数与极限',done:false},{id:uid(),title:'第二章 导数与微分',done:false}] },
+        { id:uid(), name:'英语', color:'y', chapters:[{id:uid(),title:'核心词汇 Unit 1-5',done:false}] }
+      ],
+      logs:[]
+    },
+    fitness:{ logs:[] },
+    ledger:{ items:[], budget:2000 },
+    editing:{ courses:[{id:uid(),title:'剪映基础：剪辑与转场',total:12,done:2,note:'先熟悉时间轴和快捷键'}], logs:[] },
+    memos:[{id:uid(),title:'欢迎来到小绿芽工作台 🌱',content:'左边是 8 个功能菜单，所有数据只保存在这台设备的浏览器里。\n每天记得来首页打卡、看看今日激励语哦～',color:'green',pinned:true,updatedAt:new Date().toISOString()}],
+    concerts:[]
+  };
+}
+function normalizeState(parsed){
+  const d = defaultState();
+  const s = Object.assign(d, parsed);
+  for(const k of Object.keys(d)) if(s[k] == null) s[k] = d[k];
+  s.english  = Object.assign(d.english, s.english);
+  s.review   = Object.assign(d.review, s.review);
+  s.fitness  = Object.assign(d.fitness, s.fitness);
+  s.ledger   = Object.assign(d.ledger, s.ledger);
+  s.editing  = Object.assign(d.editing, s.editing);
+  s.settings = Object.assign(d.settings, s.settings);
+  return s;
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw){ state = defaultState(); save(); return; }
+    const parsed = JSON.parse(raw);
+    if(!parsed || typeof parsed !== 'object' || !parsed.version){ throw new Error('bad'); }
+    state = normalizeState(parsed);
+  }catch(e){
+    state = defaultState(); save();
+    toast('本地数据读取异常，已初始化空工作台', true);
+  }
+}
+function save(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ toast('保存失败：浏览器存储空间不足或被禁用', true); }
+}
+function ensureToday(){
+  const t = today();
+  if(!state.plans[t]){
+    state.plans[t] = (state.settings.dailyTemplate || []).map(text => ({id:uid(), text, done:false, tag:'固定'}));
+    // 只保留最近 120 天计划，避免长期无限膨胀
+    const keys = Object.keys(state.plans).sort();
+    while(keys.length > 120){ delete state.plans[keys.shift()]; }
+    save();
+  }
+}
+
+/* ---------- 通用 UI ---------- */
+function toast(msg, warn){
+  const el = document.createElement('div');
+  el.className = 'toast' + (warn ? ' warn' : '');
+  el.textContent = msg;
+  document.getElementById('toastWrap').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(16px)'; el.style.transition = '.25s'; }, 2400);
+  setTimeout(() => el.remove(), 2700);
+}
+function celebrate(anchor){
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.getElementById('fxLayer');
+  if(!layer || !anchor || !anchor.getBoundingClientRect) return;
+  const r = anchor.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const petals = ['🌱','🍀','✨','💚','🌸','⭐'];
+  for(let i = 0; i < 14; i++){
+    const p = document.createElement('span');
+    p.className = 'fx-petal';
+    p.textContent = petals[i % petals.length];
+    const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.4;
+    const dist = 55 + Math.random() * 85;
+    p.style.left = cx + 'px'; p.style.top = cy + 'px';
+    p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    p.style.setProperty('--dy', (Math.sin(angle) * dist - 35) + 'px');
+    p.style.setProperty('--rot', (Math.random() * 360 - 180) + 'deg');
+    p.style.animationDelay = (Math.random() * 0.12) + 's';
+    layer.appendChild(p);
+    setTimeout(() => p.remove(), 1400);
+  }
+}
+async function copyQuote(){
+  const q = todayQuote();
+  const text = `${q[0]}\n${q[1]}`;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); }
+    else {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    toast('📋 今日激励语已复制，可以分享给朋友啦');
+  }catch(e){ toast('复制失败，请手动选中文字复制', true); }
+}
+function openModal(title, sub, bodyHtml){
+  const wrap = document.getElementById('modalWrap');
+  wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h3>${esc(title)}</h3><p class="modal-sub">${esc(sub)}</p></div>
+      <button class="icon-btn" data-action="closeModal" aria-label="关闭">✕</button>
+    </div>${bodyHtml}</div>`;
+  wrap.classList.remove('hidden');
+}
+function closeModal(){ document.getElementById('modalWrap').classList.add('hidden'); }
+function statsCard(icon, label, val, note, cls){
+  return `<div class="stat ${cls || ''}"><div class="stat-icon">${icon}</div>
+    <div class="stat-label">${esc(label)}</div><div class="stat-val">${val}</div>
+    <div class="stat-note">${esc(note || '')}</div></div>`;
+}
+function progressRing(pct){
+  const r = 30, c = 2 * Math.PI * r, off = c * (1 - Math.min(100, pct) / 100);
+  return `<div class="ring"><svg width="74" height="74" viewBox="0 0 74 74">
+    <circle cx="37" cy="37" r="${r}" fill="none" stroke="#e5f6e9" stroke-width="8"/>
+    <circle cx="37" cy="37" r="${r}" fill="none" stroke="#4eb477" stroke-width="8" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${off}" style="transition:stroke-dashoffset .4s"/>
+  </svg><div class="ring-label">${Math.round(pct)}%</div></div>`;
+}
+function weekBar(getVal){
+  const days = Array.from({length:7}, (_, i) => addDays(today(), i - 6));
+  const vals = days.map(getVal);
+  const max = Math.max(1, ...vals);
+  return `<div class="week-bars">${days.map((d, i) => `
+    <div class="wb"><div class="wb-val">${vals[i] || ''}</div>
+      <div class="wb-bar ${vals[i] ? '' : 'zero'}" style="height:${vals[i] ? Math.max(8, Math.round(vals[i]/max*62)) : 5}px"></div>
+      <div class="wb-lbl">${WEEK_SHORT[parseD(d).getDay()]}${d === today() ? '·今' : ''}</div></div>`).join('')}</div>`;
+}
+function emptyBox(ico, text){ return `<div class="empty"><span class="empty-ico">${ico}</span>${esc(text)}</div>`; }
+function timeAgo(iso){
+  const diff = Date.now() - new Date(iso).getTime();
+  if(!isFinite(diff)) return '';
+  const m = Math.floor(diff/60000);
+  if(m < 1) return '刚刚';
+  if(m < 60) return m + ' 分钟前';
+  const h = Math.floor(m/60);
+  if(h < 24) return h + ' 小时前';
+  return Math.floor(h/24) + ' 天前';
+}
+
+/* ---------- 路由与渲染 ---------- */
+function renderNav(){
+  document.getElementById('homeIco').innerHTML = ICONS.home;
+  document.getElementById('navList').innerHTML = NAV.map((n, i) => `
+    <button class="nav-item ${currentView === n.id ? 'active' : ''}" data-nav="${n.id}">
+      <span class="nav-ico">${ICONS[n.ico]}</span><span>${esc(n.name)}</span><span class="nav-num">${pad(i+1)}</span>
+    </button>`).join('');
+  document.querySelector('.home-btn').classList.toggle('active', currentView === 'home');
+}
+function renderHeader(){
+  const now = new Date();
+  const title = currentView === 'home' ? '首页 · 我的桌面' : NAV.find(n => n.id === currentView).name;
+  const sub = currentView === 'home' ? '时间、打卡与今日份的小小能量 🌿' : NAV.find(n => n.id === currentView).sub;
+  const ico = currentView === 'home' ? ICONS.home : ICONS[NAV.find(n => n.id === currentView).ico];
+  document.getElementById('pageTitle').innerHTML = `<span class="title-ico">${ico}</span>${esc(title)}`;
+  document.getElementById('pageSub').textContent = sub;
+  document.getElementById('topDate').textContent = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 · ${WEEK[now.getDay()]}`;
+}
+function render(){
+  ensureToday();
+  renderNav(); renderHeader();
+  const map = { home:viewHome, plan:viewPlan, english:viewEnglish, review:viewReview,
+                fitness:viewFitness, ledger:viewLedger, editing:viewEditing, memo:viewMemo, concert:viewConcert };
+  document.getElementById('view').innerHTML = (map[currentView] || viewHome)();
+}
+function go(id){ currentView = id; window.scrollTo({top:0, behavior:'smooth'}); render(); }
+
+/* ================= 首页 ================= */
+function todayQuote(){
+  const d = new Date();
+  const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+  let idx = doy % QUOTES.length;
+  if(state.quoteOverride && state.quoteOverride.date === today()) idx = state.quoteOverride.index % QUOTES.length;
+  return QUOTES[idx];
+}
+function viewHome(){
+  const t = today();
+  const plan = state.plans[t] || [];
+  const done = plan.filter(p => p.done).length;
+  const pct = plan.length ? done / plan.length * 100 : 0;
+  const checked = state.checkins.includes(t);
+  const q = todayQuote();
+  const studyMin = totalMinutes(state.english.logs.filter(x => x.date === t))
+                 + totalMinutes(state.review.logs.filter(x => x.date === t))
+                 + totalMinutes(state.editing.logs.filter(x => x.date === t));
+  const fitMin = totalMinutes(state.fitness.logs.filter(x => x.date === t));
+  const mItems = state.ledger.items.filter(x => monthOf(x.date) === monthOf(t));
+  const monthBalance = sum(mItems.filter(x => x.type === 'income').map(x => x.amount))
+                     - sum(mItems.filter(x => x.type === 'expense').map(x => x.amount));
+  const todayExpense = sum(state.ledger.items.filter(x => x.date === t && x.type === 'expense').map(x => x.amount));
+  const examDays = dayDiff(t, state.review.exam.date);
+  const nextConcert = state.concerts.filter(c => c.date && c.date >= t && c.status !== '已观看')
+    .sort((a,b) => a.date.localeCompare(b.date))[0];
+  const greetings = ['夜深啦，早点休息哦 🌙','早安呀， new day new me 🌤️','上午好，专注当下 ☀️','午后好，别忘了喝口水 🍵','傍晚好，辛苦啦 🌇'];
+  const h = new Date().getHours();
+  const greet = h < 5 ? greetings[0] : h < 11 ? greetings[1] : h < 14 ? greetings[2] : h < 18 ? greetings[3] : greetings[4];
+  const pinMemos = state.memos.filter(m => m.pinned).slice(0, 2);
+
+  return `
+  <div class="hero">
+    <div class="card hero-clock">
+      <div class="hero-deco">${svgLeafDeco()}</div>
+      <div class="greet">${greet}</div>
+      <div class="clock"><span id="clkHM">--:--</span><span class="sec" id="clkS">--</span></div>
+      <div class="date-line">${nowCN()} · 今天也要慢慢发光呀</div>
+      <div class="checkin-row">
+        <button class="btn ${checked ? 'checkin-btn done' : 'btn-primary checkin-btn'}" data-action="checkin" ${checked ? 'disabled' : ''}>
+          ${checked ? '✓ 今日已打卡' : '🌱 今日打卡'}
+        </button>
+        <div class="checkin-meta">
+          <div class="meta-pill">🔥 连续 <b>${streakOf(state.checkins)}</b> 天</div>
+          <div class="meta-pill">🌸 累计 <b>${state.checkins.length}</b> 天</div>
+        </div>
+      </div>
+    </div>
+    <div class="card hero-quote">
+      <div>
+        <div class="row" style="justify-content:space-between">
+          <span class="quote-mark">“</span>
+          <span class="quote-tag">${WEEK[new Date().getDay()]} · 每日一句</span>
+        </div>
+        <div class="quote-zh">${esc(q[0])}</div>
+        <div class="quote-en">${esc(q[1])}</div>
+      </div>
+      <div class="quote-foot">
+        <span class="muted" style="font-size:11px;font-weight:700">每天零点自动更新 ✨</span>
+        <div class="row" style="gap:6px">
+          <button class="btn btn-ghost btn-sm" data-action="copyQuote">📋 复制</button>
+          <button class="btn btn-soft btn-sm" data-action="nextQuote">换一句 ↻</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g4" style="margin-bottom:18px">
+    ${statsCard('✅','今日计划',`${done}<small>/${plan.length}</small>`,`完成度 ${Math.round(pct)}%`,'')}
+    ${statsCard('📖','今日学习',`${studyMin}<small>分钟</small>`,`累计单词 ${state.english.words.length} 个`,'s-sky')}
+    ${statsCard('🏃','今日运动',`${fitMin}<small>分钟</small>`,`连续打卡 ${streakOf(state.checkins)} 天`,'s-pink')}
+    ${statsCard('🐷','本月结余',money(monthBalance),`今日支出 ${money(todayExpense)}`,'s-un')}
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-head">
+        <div><h2 class="card-title"><span class="badge-emoji">📋</span>今日计划速览</h2><p class="card-sub">点一下圆圈就能打勾，数据每日自动重置</p></div>
+        <button class="btn btn-ghost btn-sm" data-nav="plan">进入模块 →</button>
+      </div>
+      <div class="list">${plan.length ? plan.map(p => `
+        <div class="item ${p.done ? 'done' : ''}">
+          <button class="checkbox ${p.done ? 'on' : ''}" data-action="togglePlan" data-id="${p.id}" aria-label="切换完成">${p.done ? '✓' : ''}</button>
+          <span class="item-text">${esc(p.text)}</span>
+          <span class="tag ${tagColor(p.tag)}">${esc(p.tag)}</span>
+        </div>`).join('') : emptyBox('🌱','今天还没有计划，去添加吧')}</div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-head">
+          <div><h2 class="card-title"><span class="badge-emoji">🗓️</span>近期提醒</h2><p class="card-sub">考试与演唱会的倒计时</p></div>
+        </div>
+        <div class="list">
+          <div class="item"><span class="tag b">考试</span><span class="item-text">${esc(state.review.exam.name)}</span>
+            <span class="item-meta">${examDays >= 0 ? '还有 ' + examDays + ' 天' : '已过去 ' + (-examDays) + ' 天'}</span></div>
+          <div class="item"><span class="tag p">演唱会</span><span class="item-text">${nextConcert ? esc(nextConcert.artist + ' · ' + (nextConcert.title || '演唱会')) : '还没有心动的场次'}</span>
+            <span class="item-meta">${nextConcert ? '还有 ' + dayDiff(t, nextConcert.date) + ' 天' : '去清单添加 →'}</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><h2 class="card-title"><span class="badge-emoji">📌</span>置顶备忘</h2></div>
+          <button class="btn btn-ghost btn-sm" data-nav="memo">全部备忘录 →</button>
+        </div>
+        ${pinMemos.length ? pinMemos.map(m => `<div class="item"><span>📌</span><span class="item-text">${esc(m.title)}</span><span class="item-meta">${timeAgo(m.updatedAt)}</span></div>`).join('')
+          : emptyBox('📝','还没有置顶的备忘录')}
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="text-align:center;font-size:11.5px;font-weight:700;margin:22px 0 0">
+    🌿 所有数据仅保存在当前浏览器本地（localStorage），可在左下角「备份 / 导入」导出 JSON 留存
+  </p>`;
+}
+function svgLeafDeco(){
+  return `<svg width="74" height="74" viewBox="0 0 74 74" fill="none">
+    <path d="M52 10C34 14 24 28 26 46c18 2 32-8 34-26-6 10-14 14-22 16 6-8 11-16 14-26z" fill="#a3dfb5" opacity=".75"/>
+    <path d="M26 46C26 28 38 16 52 10" stroke="#4eb477" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="16" cy="18" r="3" fill="#ffd98a"/><circle cx="58" cy="54" r="2.5" fill="#ffc7d4"/>
+  </svg>`;
+}
+function nowCN(){
+  const d = new Date();
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${WEEK[d.getDay()]}`;
+}
+function tagColor(tag){
+  if(tag === '学习') return 'b';
+  if(tag === '生活') return 'y';
+  if(tag === '运动') return 'p';
+  if(tag === '固定') return '';
+  return 'l';
+}
+
+/* ================= 1. 每日计划 ================= */
+function viewPlan(){
+  const t = today();
+  const list = state.plans[t] || [];
+  const done = list.filter(p => p.done).length;
+  const pct = list.length ? done/list.length*100 : 0;
+  let shown = list;
+  if(ui.planFilter === 'todo') shown = list.filter(p => !p.done);
+  if(ui.planFilter === 'done') shown = list.filter(p => p.done);
+  const yesterday = addDays(t, -1);
+  const carry = (state.plans[yesterday] || []).filter(p => !p.done);
+  const totalDone = Object.values(state.plans).reduce((n, arr) => n + arr.filter(p => p.done).length, 0);
+
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="ring-wrap">
+      ${progressRing(pct)}
+      <div>
+        <h2 class="card-title" style="font-size:17px">今天完成 ${done} / ${list.length} 件事</h2>
+        <p class="card-sub" style="margin-top:6px">每日计划会在零点自动重置为「每日固定模板」；累计已完成 <b style="color:var(--mint-600)">${totalDone}</b> 件 ✨</p>
+        <div class="row" style="margin-top:12px">
+          ${carry.length ? `<button class="btn btn-soft btn-sm" data-action="carryOver">↩ 继承昨日未完成（${carry.length}）</button>` : ''}
+          <button class="btn btn-ghost btn-sm" data-action="toggleTemplate">⚙ 每日固定模板（${state.settings.dailyTemplate.length}）</button>
+        </div>
+      </div>
+    </div>
+    ${ui.planTemplateOpen ? `
+    <div style="margin-top:16px;padding:14px;border-radius:14px;background:var(--mint-50);border:1px dashed var(--mint-300)">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <b style="font-size:13px">🌱 每天自动生成的固定计划</b>
+        <button class="btn btn-soft btn-sm" data-action="resetTemplate">重置今日为模板</button>
+      </div>
+      <div class="row" style="margin-bottom:10px">${state.settings.dailyTemplate.map((x,i) => `
+        <span class="tag" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px">${esc(x)}
+          <button data-action="delTemplate" data-idx="${i}" style="color:var(--mint-700);font-weight:800">×</button></span>`).join('') || '<span class="muted" style="font-size:12px">暂无模板</span>'}</div>
+      <form class="form-row" data-form="templateAdd">
+        <div class="field grow"><input class="input" name="text" placeholder="输入每天都要做的事，如：背 20 个单词" required></div>
+        <button class="btn btn-primary btn-sm" type="submit">添加模板</button>
+      </form>
+    </div>` : ''}
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <form class="form-row" data-form="planAdd">
+      <div class="field grow"><input class="input" name="text" placeholder="今天想完成什么？写下来就成功一半啦～" required></div>
+      <div class="field" style="flex:0 0 120px"><select class="select" name="tag"><option>学习</option><option>生活</option><option>运动</option><option>其他</option></select></div>
+      <button class="btn btn-primary" type="submit">＋ 添加计划</button>
+    </form>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title"><span class="badge-emoji">📝</span>今日清单</h2>
+        <div class="seg">${[['all','全部'],['todo','未完成'],['done','已完成']].map(([k,v]) =>
+          `<button data-action="planFilter" data-val="${k}" class="${ui.planFilter === k ? 'on' : ''}">${v}</button>`).join('')}</div>
+      </div>
+      <div class="list">${shown.length ? shown.map(p => `
+        <div class="item ${p.done ? 'done' : ''}">
+          <button class="checkbox ${p.done ? 'on' : ''}" data-action="togglePlan" data-id="${p.id}">${p.done ? '✓' : ''}</button>
+          <span class="item-text">${esc(p.text)}</span>
+          <span class="tag ${tagColor(p.tag)}">${esc(p.tag)}</span>
+          <button class="icon-btn del" data-action="delPlan" data-id="${p.id}" aria-label="删除">✕</button>
+        </div>`).join('') : emptyBox('🍃','这里空空的，加一件小事吧')}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2 class="card-title"><span class="badge-emoji">📊</span>最近 7 天完成情况</h2>
+        <p class="card-sub">每天完成的任务数（累积记录）</p></div></div>
+      ${weekBar(d => (state.plans[d] || []).filter(p => p.done).length)}
+    </div>
+  </div>`;
+}
+
+/* ================= 2. 英语学习 ================= */
+function viewEnglish(){
+  const t = today();
+  const E = state.english;
+  const todayMin = totalMinutes(E.logs.filter(x => x.date === t));
+  const todayWords = E.daily[t] ? E.daily[t].words : 0;
+  const streak = streakOf([...new Set(E.logs.map(x => x.date))]);
+  const mastered = E.words.filter(w => w.mastered).length;
+  let words = E.words;
+  if(ui.wordFilter === 'todo') words = words.filter(w => !w.mastered);
+  if(ui.wordFilter === 'done') words = words.filter(w => w.mastered);
+  words = [...words].reverse();
+
+  return `
+  <div class="grid g4" style="margin-bottom:16px">
+    ${statsCard('🔤','累计单词',E.words.length,'个收入单词本','')}
+    ${statsCard('⭐','已掌握',mastered,'个已点亮','s-un')}
+    ${statsCard('⏱️','今日学习',todayMin + '<small>分钟</small>','今日新增 ' + todayWords + ' 个单词','s-sky')}
+    ${statsCard('🔥','连续学习',streak,'天没断哦','s-pink')}
+  </div>
+
+  ${ui.flashcard ? `<div class="card" style="margin-bottom:16px">
+    <div class="flashcard">
+      <div class="muted" style="font-size:11px;font-weight:800;letter-spacing:1px">随机抽背 · 先想想意思再翻开</div>
+      <div class="flash-word">${esc(ui.flashcard.word)}</div>
+      <div class="flash-meaning">${esc(ui.flashcard.meaning)}</div>
+      ${ui.flashcard.example ? `<div class="flash-example">${esc(ui.flashcard.example)}</div>` : ''}
+      <div class="row" style="justify-content:center;margin-top:18px">
+        <button class="btn btn-soft btn-sm" data-action="drawWord">🎲 换一个</button>
+        <button class="btn btn-ghost btn-sm" data-action="closeFlashcard">收起</button>
+      </div>
+    </div></div>` : ''}
+
+  <div class="grid g2">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><h2 class="card-title"><span class="badge-emoji">📖</span>添加单词</h2>
+          <button class="btn btn-soft btn-sm" data-action="drawWord">🎲 随机抽背</button></div>
+        <form data-form="wordAdd" class="stack" style="gap:10px">
+          <div class="form-row">
+            <div class="field" style="flex:1"><input class="input" name="word" placeholder="单词 / 短语" required></div>
+            <div class="field" style="flex:1.2"><input class="input" name="meaning" placeholder="中文释义" required></div>
+          </div>
+          <div class="field"><input class="input" name="example" placeholder="例句（选填）"></div>
+          <button class="btn btn-primary" type="submit">＋ 收进单词本</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 class="card-title"><span class="badge-emoji">⏱️</span>记录今日学习</h2></div>
+        <form class="form-row" data-form="englishLogAdd">
+          <div class="field" style="flex:0 0 105px"><input class="input" type="number" min="1" name="minutes" placeholder="分钟" required></div>
+          <div class="field grow"><input class="input" name="note" placeholder="学了什么？如：精听 VOA / 阅读一篇"></div>
+          <button class="btn btn-primary" type="submit">打卡记录</button>
+        </form>
+        <div class="list" style="margin-top:14px">${E.logs.slice(-6).reverse().map(l => `
+          <div class="item"><span class="tag b">${esc(l.date.slice(5))}</span>
+            <span class="item-text">${esc(l.note || '英语学习')}</span><span class="item-meta">${l.minutes} 分钟</span>
+            <button class="icon-btn del" data-action="delEnglishLog" data-id="${l.id}">✕</button></div>`).join('') || emptyBox('📚','还没有学习记录')}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title"><span class="badge-emoji">🗂️</span>我的单词本</h2>
+        <div class="seg">${[['all','全部'],['todo','待掌握'],['done','已掌握']].map(([k,v]) =>
+          `<button data-action="wordFilter" data-val="${k}" class="${ui.wordFilter===k?'on':''}">${v}</button>`).join('')}</div>
+      </div>
+      <div class="list" style="max-height:560px;overflow-y:auto;padding-right:3px">${words.length ? words.map(w => `
+        <div class="item ${w.mastered ? 'done' : ''}">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:14px;font-weight:800">${esc(w.word)} ${w.mastered ? '<span class="tag">⭐ 已掌握</span>' : ''}</div>
+            <div style="font-size:12px;color:var(--ink-2);font-weight:600;margin-top:2px">${esc(w.meaning)}</div>
+            ${w.example ? `<div style="font-size:11px;color:var(--ink-3);font-style:italic;margin-top:3px">${esc(w.example)}</div>` : ''}
+            <div class="item-meta" style="margin-top:4px">复习 ${w.reviewCount || 0} 次 · ${esc(w.addedAt)}</div>
+          </div>
+          <button class="btn btn-soft btn-sm" data-action="reviewWord" data-id="${w.id}">复习+1</button>
+          <button class="icon-btn" data-action="toggleWord" data-id="${w.id}" title="切换掌握">${w.mastered ? '☆' : '⭐'}</button>
+          <button class="icon-btn del" data-action="delWord" data-id="${w.id}">✕</button>
+        </div>`).join('') : emptyBox('🔤','单词本还是空的，添加第一个单词吧')}</div>
+    </div>
+  </div>`;
+}
+
+/* ================= 3. 期末复习 ================= */
+function viewReview(){
+  const t = today();
+  const R = state.review;
+  const left = dayDiff(t, R.exam.date);
+  const totalCh = sum(R.subjects.map(s => s.chapters.length));
+  const doneCh = sum(R.subjects.map(s => s.chapters.filter(c => c.done).length));
+  const pct = totalCh ? doneCh/totalCh*100 : 0;
+  const todayMin = totalMinutes(R.logs.filter(x => x.date === t));
+  const totalMin = totalMinutes(R.logs);
+
+  return `
+  <div class="card" style="margin-bottom:16px;background:linear-gradient(120deg,#eef9f1,#fffdf6)">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div>
+        <div class="muted" style="font-size:11.5px;font-weight:800">🎓 距离 ${esc(R.exam.name)} 还有</div>
+        <div style="font-size:46px;font-weight:800;color:var(--mint-700);line-height:1.15">${left >= 0 ? left : 0}<small style="font-size:15px;color:var(--ink-2);margin-left:6px">天</small></div>
+        <div class="muted" style="font-size:12px;font-weight:700">考试日期：${esc(R.exam.date)}</div>
+      </div>
+      <div style="min-width:210px;flex:1;max-width:340px">
+        <div class="row" style="justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:7px">
+          <span>总章节进度</span><span style="color:var(--mint-600)">${doneCh} / ${totalCh} 章</span></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn btn-soft btn-sm" data-action="editExam">✎ 修改考试信息</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g4" style="margin-bottom:16px">
+    ${statsCard('📚','今日复习',todayMin + '<small>分钟</small>','稳住节奏','')}
+    ${statsCard('⏳','累计复习',Math.round(totalMin/60*10)/10 + '<small>小时</small>','共 ' + totalMin + ' 分钟','s-sky')}
+    ${statsCard('✅','已完成章节',doneCh + '<small>章</small>','共 ' + totalCh + ' 章','s-un')}
+    ${statsCard('🗓️','最近 7 天',weekSum(R.logs) + '<small>分钟</small>','累计复习记录','s-pink')}
+  </div>
+
+  <div class="grid g2">
+    <div class="stack">
+      <form class="card" data-form="subjectAdd">
+        <div class="card-head"><h2 class="card-title"><span class="badge-emoji">➕</span>添加科目</h2></div>
+        <div class="form-row">
+          <div class="field grow"><input class="input" name="name" placeholder="科目名称，如：专业课" required></div>
+          <div class="field" style="flex:0 0 110px"><select class="select" name="color">
+            <option value="">绿色</option><option value="b">蓝色</option><option value="y">黄色</option><option value="p">粉色</option></select></div>
+          <button class="btn btn-primary" type="submit">添加</button>
+        </div>
+      </form>
+      <form class="card" data-form="reviewLogAdd">
+        <div class="card-head"><h2 class="card-title"><span class="badge-emoji">⏱️</span>记录一次复习</h2></div>
+        <div class="form-row">
+          <div class="field" style="flex:0 0 100px"><input class="input" type="number" min="1" name="minutes" placeholder="分钟" required></div>
+          <div class="field grow"><input class="input" name="note" placeholder="复习了哪一科 / 什么内容"></div>
+          <button class="btn btn-primary" type="submit">记录</button>
+        </div>
+        <div class="list" style="margin-top:12px">${R.logs.slice(-5).reverse().map(l => `
+          <div class="item"><span class="tag">${esc(l.date.slice(5))}</span><span class="item-text">${esc(l.note || '复习')}</span>
+            <span class="item-meta">${l.minutes} 分钟</span>
+            <button class="icon-btn del" data-action="delReviewLog" data-id="${l.id}">✕</button></div>`).join('') || emptyBox('📖','还没有复习记录')}</div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2 class="card-title"><span class="badge-emoji">📗</span>科目与章节清单</h2></div>
+      <div class="stack" style="gap:13px">${R.subjects.length ? R.subjects.map(s => {
+        const dn = s.chapters.filter(c => c.done).length;
+        const p = s.chapters.length ? dn/s.chapters.length*100 : 0;
+        return `<div style="border:1px solid var(--line-2);border-radius:16px;padding:14px;background:#fbfefb">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <div class="row"><span class="tag ${s.color || ''}">${esc(s.name)}</span><b style="font-size:12px;color:var(--ink-2)">${dn}/${s.chapters.length}</b></div>
+            <button class="icon-btn del" data-action="delSubject" data-id="${s.id}" title="删除科目">✕</button>
+          </div>
+          <div class="bar ${s.color || ''}" style="margin-bottom:10px"><i style="width:${p}%"></i></div>
+          <div class="list">${s.chapters.map(c => `
+            <div class="item ${c.done ? 'done' : ''}" style="padding:8px 10px">
+              <button class="checkbox ${c.done ? 'on' : ''}" data-action="toggleChapter" data-id="${c.id}" data-sub="${s.id}">${c.done ? '✓' : ''}</button>
+              <span class="item-text" style="font-size:12.5px">${esc(c.title)}</span>
+              <button class="icon-btn del" data-action="delChapter" data-id="${c.id}" data-sub="${s.id}">✕</button>
+            </div>`).join('') || '<div class="muted" style="font-size:11.5px;padding:4px 6px">还没有章节</div>'}</div>
+          <form class="form-row" data-form="chapterAdd" data-sub="${s.id}" style="margin-top:9px">
+            <input class="input" name="title" placeholder="＋ 添加章节" style="flex:1;padding:8px 11px" required>
+            <button class="btn btn-soft btn-sm" type="submit">添加</button>
+          </form>
+        </div>`; }).join('') : emptyBox('📗','添加科目开始复习吧')}</div>
+    </div>
+  </div>`;
+}
+function weekSum(logs){
+  return sum(logs.filter(l => l.date >= addDays(today(), -6) && l.date <= today()).map(l => l.minutes));
+}
+
+/* ================= 4. 锻炼身体 ================= */
+const FIT_PRESETS = ['跑步','跳绳','瑜伽','拉伸','力量训练','骑行','散步','羽毛球'];
+function viewFitness(){
+  const t = today();
+  const logs = [...state.fitness.logs].sort((a,b) => (b.date + b.id).localeCompare(a.date + a.id));
+  const dates = [...new Set(state.fitness.logs.map(x => x.date))];
+  const todayMin = totalMinutes(state.fitness.logs.filter(x => x.date === t));
+  const totalMin = totalMinutes(state.fitness.logs);
+
+  return `
+  <div class="grid g4" style="margin-bottom:16px">
+    ${statsCard('🏃','今日运动',todayMin + '<small>分钟</small>','动起来就很棒','')}
+    ${statsCard('🔥','连续打卡',streakOf(dates) + '<small>天</small>','坚持是最好的天赋','s-pink')}
+    ${statsCard('💪','累计时长',totalMin + '<small>分钟</small>','共运动 ' + dates.length + ' 天','s-sky')}
+    ${statsCard('🌿','最近 7 天',weekSum(state.fitness.logs) + '<small>分钟</small>','累积记录','s-un')}
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-head"><h2 class="card-title"><span class="badge-emoji">✨</span>记录一次运动</h2></div>
+      <div class="chips" style="margin-bottom:14px">${FIT_PRESETS.map(p =>
+        `<button class="chip-opt" data-action="fitPreset" data-val="${p}">${p}</button>`).join('')}</div>
+      <form class="form-row" data-form="fitAdd">
+        <div class="field" style="flex:0 0 120px"><input class="input" name="type" id="fitType" placeholder="运动类型" required></div>
+        <div class="field" style="flex:0 0 100px"><input class="input" type="number" min="1" name="minutes" placeholder="分钟" required></div>
+        <div class="field grow"><input class="input" name="note" placeholder="今日感受（选填）"></div>
+        <button class="btn btn-primary" type="submit">＋ 添加</button>
+      </form>
+      <div class="list" style="margin-top:16px;max-height:340px;overflow-y:auto">${logs.length ? logs.slice(0,20).map(l => `
+        <div class="item"><span class="tag p">${esc(l.date.slice(5))}</span>
+          <span class="item-text">${esc(l.type)}${l.note ? ' · ' + esc(l.note) : ''}</span>
+          <span class="item-meta">${l.minutes} 分钟</span>
+          <button class="icon-btn del" data-action="delFit" data-id="${l.id}">✕</button></div>`).join('') : emptyBox('🧘','今天还没动起来，先拉伸 5 分钟吧')}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2 class="card-title"><span class="badge-emoji">📈</span>最近 7 天运动时长</h2>
+        <p class="card-sub">每天归零，累计时长自动统计</p></div></div>
+      ${weekBar(d => totalMinutes(state.fitness.logs.filter(x => x.date === d)))}
+      <div style="margin-top:24px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#eef9f1,#fffdf6);border:1px dashed var(--mint-300)">
+        <b style="font-size:13px">🌱 小绿芽健康贴士</b>
+        <p style="font-size:12px;line-height:1.75;color:var(--ink-2);margin:6px 0 0">
+          久坐学习时，每 45 分钟起身活动 3 分钟；运动前热身、运动后拉伸，比拼时长更重要的是持续和不受伤。
+        </p>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= 5. 记账簿 ================= */
+const EXP_CATS = ['餐饮','零食','交通','学习','日用','娱乐','衣服','医疗','其他'];
+const INC_CATS = ['零花钱','奖学金','兼职','红包','理财','其他'];
+function viewLedger(){
+  const t = today(), m = ui.ledgerMonth;
+  const items = state.ledger.items.filter(x => monthOf(x.date) === m).sort((a,b) => (b.date + b.id).localeCompare(a.date + a.id));
+  const mExp = sum(items.filter(x => x.type === 'expense').map(x => x.amount));
+  const mInc = sum(items.filter(x => x.type === 'income').map(x => x.amount));
+  const tExp = sum(state.ledger.items.filter(x => x.date === t && x.type === 'expense').map(x => x.amount));
+  const cats = ui.ledgerType === 'expense' ? EXP_CATS : INC_CATS;
+
+  const byCat = {};
+  items.filter(x => x.type === 'expense').forEach(x => { byCat[x.category] = (byCat[x.category] || 0) + Number(x.amount); });
+  const catRows = Object.entries(byCat).sort((a,b) => b[1]-a[1]);
+
+  return `
+  <div class="grid g4" style="margin-bottom:16px">
+    ${statsCard('🍚','今日支出',money(tExp),'每一笔都清清楚楚','')}
+    ${statsCard('📅','本月支出',money(mExp),esc(m),'s-pink')}
+    ${statsCard('💰','本月收入',money(mInc),esc(m),'s-un')}
+    ${statsCard('🐷','本月结余',money(mInc - mExp),'收入 − 支出','s-sky')}
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-head"><h2 class="card-title"><span class="badge-emoji">✍️</span>记一笔</h2>
+        <div class="seg"><button data-action="ledgerType" data-val="expense" class="${ui.ledgerType==='expense'?'on':''}">支出</button>
+          <button data-action="ledgerType" data-val="income" class="${ui.ledgerType==='income'?'on':''}">收入</button></div>
+      </div>
+      <form data-form="ledgerAdd" class="stack" style="gap:12px">
+        <div class="form-row">
+          <div class="field" style="flex:0 0 130px"><input class="input" type="number" step="0.01" min="0.01" name="amount" placeholder="金额 ¥" required></div>
+          <div class="field"><input class="input" type="date" name="date" value="${t}" required></div>
+        </div>
+        <div class="field"><label>选择分类</label>
+          <input type="hidden" name="category" id="ledgerCat" value="${cats[0]}">
+          <div class="chips" id="ledgerCatChips">${cats.map((c,i) =>
+            `<button type="button" class="chip-opt ${i===0?'on':''}" data-action="ledgerCat" data-val="${c}">${c}</button>`).join('')}</div></div>
+        <div class="field"><input class="input" name="note" placeholder="备注，如：食堂午餐 / 买书"></div>
+        <button class="btn btn-primary" type="submit">＋ 保存这笔账</button>
+      </form>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><h2 class="card-title"><span class="badge-emoji">📊</span>本月支出分布</h2>
+          <input class="input" type="month" value="${m}" data-change="ledgerMonth" style="width:150px;padding:7px 10px"></div>
+        ${catRows.length ? `<div class="stack" style="gap:10px">${catRows.map(([c,v]) => `
+          <div><div class="row" style="justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px">
+            <span>${esc(c)}</span><span>${money(v)} · ${mExp ? Math.round(v/mExp*100) : 0}%</span></div>
+            <div class="bar y"><i style="width:${mExp ? v/mExp*100 : 0}%"></i></div></div>`).join('')}</div>`
+          : emptyBox('🥬','这个月还没有支出记录')}
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 class="card-title"><span class="badge-emoji">🧾</span>账单明细 · ${esc(m)}</h2></div>
+        <div class="list" style="max-height:300px;overflow-y:auto">${items.length ? items.map(x => `
+          <div class="item"><span class="tag ${x.type === 'income' ? '' : 'p'}">${x.type === 'income' ? '收入' : '支出'}</span>
+            <span class="item-text">${esc(x.category)}${x.note ? ' · ' + esc(x.note) : ''}</span>
+            <span class="item-meta" style="font-weight:800;color:${x.type==='income'?'var(--mint-600)':'#d27890'}">${x.type==='income'?'+':'-'}${money(x.amount)}</span>
+            <span class="item-meta">${esc(x.date.slice(5))}</span>
+            <button class="icon-btn del" data-action="delLedger" data-id="${x.id}">✕</button></div>`).join('') : emptyBox('🧾','还没有账单')}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= 6. 剪辑学习 ================= */
+function viewEditing(){
+  const t = today();
+  const E = state.editing;
+  const todayMin = totalMinutes(E.logs.filter(x => x.date === t));
+  const totalMin = totalMinutes(E.logs);
+  const doneCourses = E.courses.filter(c => c.done >= c.total).length;
+  const logs = [...E.logs].sort((a,b) => (b.date+b.id).localeCompare(a.date+a.id));
+
+  return `
+  <div class="grid g4" style="margin-bottom:16px">
+    ${statsCard('🎬','今日练习',todayMin + '<small>分钟</small>','手感是练出来的','')}
+    ${statsCard('⏳','累计练习',Math.round(totalMin/60*10)/10 + '<small>小时</small>','共 ' + totalMin + ' 分钟','s-sky')}
+    ${statsCard('✅','完成课程',doneCourses + '<small>门</small>','共 ' + E.courses.length + ' 门','s-un')}
+    ${statsCard('🔥','连续练习',streakOf([...new Set(E.logs.map(x => x.date))]) + '<small>天</small>','保持创作节奏','s-pink')}
+  </div>
+
+  <div class="grid g2">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><h2 class="card-title"><span class="badge-emoji">📚</span>课程进度</h2></div>
+        <div class="list">${E.courses.length ? E.courses.map(c => {
+          const p = c.total ? Math.min(100, c.done/c.total*100) : 0;
+          return `<div style="border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;background:#fbfefb">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px">
+              <b style="font-size:13.5px">${esc(c.title)}</b>
+              <button class="icon-btn del" data-action="delCourse" data-id="${c.id}">✕</button>
+            </div>
+            ${c.note ? `<div class="muted" style="font-size:11.5px;margin-bottom:8px">${esc(c.note)}</div>` : ''}
+            <div class="row" style="justify-content:space-between;font-size:11.5px;font-weight:800;margin-bottom:5px">
+              <span>${c.done} / ${c.total} 节</span><span style="color:var(--mint-600)">${Math.round(p)}%</span></div>
+            <div class="bar b" style="margin-bottom:8px"><i style="width:${p}%"></i></div>
+            <div class="row"><button class="btn btn-soft btn-sm" data-action="stepCourse" data-id="${c.id}" data-delta="-1">− 一节</button>
+              <button class="btn btn-primary btn-sm" data-action="stepCourse" data-id="${c.id}" data-delta="1">＋ 学完一节</button></div>
+          </div>`; }).join('') : emptyBox('🎬','还没有课程')}</div>
+        <form data-form="courseAdd" class="stack" style="gap:9px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)">
+          <div class="form-row">
+            <div class="field grow"><input class="input" name="title" placeholder="课程名称，如：PR 调色入门" required></div>
+            <div class="field" style="flex:0 0 90px"><input class="input" type="number" min="1" name="total" value="10" placeholder="总节数" required></div>
+          </div>
+          <div class="form-row">
+            <div class="field grow"><input class="input" name="note" placeholder="备注（选填）"></div>
+            <button class="btn btn-primary" type="submit">＋ 添加课程</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2 class="card-title"><span class="badge-emoji">✂️</span>每日练习记录</h2></div>
+      <form class="form-row" data-form="editLogAdd" style="margin-bottom:16px">
+        <div class="field" style="flex:0 0 100px"><input class="input" type="number" min="1" name="minutes" placeholder="分钟" required></div>
+        <div class="field grow"><input class="input" name="note" placeholder="练了什么技巧？如：卡点 / 关键帧"></div>
+        <button class="btn btn-primary" type="submit">记录</button>
+      </form>
+      <div class="list" style="max-height:420px;overflow-y:auto">${logs.length ? logs.map(l => `
+        <div class="item"><span class="tag l">${esc(l.date.slice(5))}</span>
+          <span class="item-text">${esc(l.note || '剪辑练习')}</span><span class="item-meta">${l.minutes} 分钟</span>
+          <button class="icon-btn del" data-action="delEditLog" data-id="${l.id}">✕</button></div>`).join('') : emptyBox('✂️','记录第一次练习吧')}</div>
+    </div>
+  </div>`;
+}
+
+/* ================= 7. 备忘录 ================= */
+const NOTE_COLORS = [['green','薄荷绿'],['yellow','奶油黄'],['pink','蜜桃粉'],['blue','晴空蓝'],['lilac','香芋紫']];
+function memoList(){
+  let list = [...state.memos];
+  if(ui.memoColor !== 'all') list = list.filter(m => m.color === ui.memoColor);
+  if(ui.memoQuery.trim()){
+    const q = ui.memoQuery.trim().toLowerCase();
+    list = list.filter(m => (m.title + m.content).toLowerCase().includes(q));
+  }
+  return list.sort((a,b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || new Date(b.updatedAt) - new Date(a.updatedAt));
+}
+function memoGridHtml(list){
+  return list.length ? `<div class="note-grid">${list.map(m => `
+      <div class="note c-${esc(m.color)}">
+        <div class="row" style="justify-content:space-between;align-items:flex-start">
+          <div class="note-title">${m.pinned ? '<span class="pin-star">📌 </span>' : ''}${esc(m.title)}</div>
+        </div>
+        <div class="note-body">${esc(m.content || '（没有内容）')}</div>
+        <div class="note-foot">
+          <span>${esc(timeAgo(m.updatedAt))}</span>
+          <span class="row" style="gap:2px">
+            <button class="icon-btn" data-action="pinMemo" data-id="${m.id}" title="置顶/取消">${m.pinned ? '📌' : '☆'}</button>
+            <button class="icon-btn" data-action="editMemo" data-id="${m.id}" title="编辑">✎</button>
+            <button class="icon-btn del" data-action="delMemo" data-id="${m.id}" title="删除">✕</button>
+          </span>
+        </div>
+      </div>`).join('')}</div>` : emptyBox('📝','没有找到匹配的小纸条');
+}
+function viewMemo(){
+  const list = memoList();
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <form data-form="memoAdd" class="stack" style="gap:11px">
+      <div class="form-row">
+        <div class="field" style="flex:1.2"><input class="input" name="title" placeholder="给这条备忘起个小标题～" required></div>
+        <div class="field" style="flex:0 0 150px"><select class="select" name="color">
+          ${NOTE_COLORS.map(([c,n]) => `<option value="${c}">${n}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><textarea class="textarea" name="content" placeholder="想记下什么？灵感、待买清单、一句想说的话都可以 🌿"></textarea></div>
+      <div class="row"><button class="btn btn-primary" type="submit">＋ 贴一张小纸条</button>
+        <span class="muted" style="font-size:11.5px;font-weight:700">共 ${state.memos.length} 条备忘 · 累积保存</span></div>
+    </form>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title"><span class="badge-emoji">📌</span>我的小纸条</h2>
+      <div class="row">
+        <input class="input" id="memoSearch" placeholder="🔍 搜索标题或内容" value="${esc(ui.memoQuery)}" style="width:180px;padding:8px 12px">
+        <select class="select" data-change="memoColor" style="width:115px;padding:8px 10px">
+          <option value="all" ${ui.memoColor==='all'?'selected':''}>全部颜色</option>
+          ${NOTE_COLORS.map(([c,n]) => `<option value="${c}" ${ui.memoColor===c?'selected':''}>${n}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div id="memoGrid">${memoGridHtml(list)}</div>
+  </div>`;
+}
+
+/* ================= 8. 演唱会 ================= */
+const CONCERT_STATUS = ['想看','已购票','已观看'];
+function viewConcert(){
+  const t = today();
+  let list = [...state.concerts];
+  if(ui.concertFilter !== 'all') list = list.filter(c => c.status === ui.concertFilter);
+  // 即将到来 / 日期待定的场次优先，已结束的放后面
+  const past = c => c.date && c.date < t;
+  list.sort((a,b) => (past(a) ? 1 : 0) - (past(b) ? 1 : 0)
+    || (past(a) ? (b.date || '').localeCompare(a.date || '') : (a.date || '9999').localeCompare(b.date || '9999')));
+  const want = state.concerts.filter(c => c.status === '想看').length;
+  const bought = state.concerts.filter(c => c.status === '已购票').length;
+  const seen = state.concerts.filter(c => c.status === '已观看').length;
+  const budget = sum(state.concerts.map(c => c.budget));
+
+  return `
+  <div class="grid g4" style="margin-bottom:16px">
+    ${statsCard('💭','想看场次',want + '<small>场</small>','先放进愿望清单','')}
+    ${statsCard('🎫','已购票',bought + '<small>场</small>','期待见面！','s-pink')}
+    ${statsCard('🌟','已观看',seen + '<small>场</small>','都是闪闪发光的回忆','s-un')}
+    ${statsCard('💸','清单预算',money(budget),'累计计划花费','s-sky')}
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head"><h2 class="card-title"><span class="badge-emoji">🎤</span>添加想看的演唱会</h2></div>
+    <form data-form="concertAdd" class="stack" style="gap:11px">
+      <div class="form-row">
+        <div class="field"><input class="input" name="artist" placeholder="艺人 / 乐队" required></div>
+        <div class="field"><input class="input" name="title" placeholder="演唱会名称"></div>
+        <div class="field" style="flex:0 0 155px"><input class="input" type="date" name="date" value="${t}"></div>
+      </div>
+      <div class="form-row">
+        <div class="field" style="flex:0 0 120px"><input class="input" name="city" placeholder="城市"></div>
+        <div class="field"><input class="input" name="venue" placeholder="场馆"></div>
+        <div class="field" style="flex:0 0 115px"><input class="input" type="number" min="0" name="budget" placeholder="预算 ¥"></div>
+        <div class="field" style="flex:0 0 110px"><select class="select" name="status">
+          ${CONCERT_STATUS.map(s => `<option>${s}</option>`).join('')}</select></div>
+      </div>
+      <div class="form-row">
+        <div class="field grow"><input class="input" name="note" placeholder="想说的话 / 座位号 / 同行小伙伴"></div>
+        <button class="btn btn-primary" type="submit">＋ 加入清单</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title"><span class="badge-emoji">🎟️</span>我的演唱会票根</h2>
+      <div class="seg">${[['all','全部'],...CONCERT_STATUS.map(s => [s,s])].map(([k,v]) =>
+        `<button data-action="concertFilter" data-val="${k}" class="${ui.concertFilter===k?'on':''}">${v}</button>`).join('')}</div>
+    </div>
+    ${list.length ? `<div class="ticket-grid">${list.map(c => {
+      const d = c.date ? dayDiff(t, c.date) : null;
+      const cd = d === null ? '' : d > 0 ? '还有 ' + d + ' 天' : d === 0 ? '就是今天！' : '已过去 ' + (-d) + ' 天';
+      return `<div class="ticket">
+        <div class="ticket-top">
+          <div class="row" style="justify-content:space-between;align-items:flex-start">
+            <div><div class="ticket-artist">${esc(c.artist)}</div>
+              <div class="ticket-title">${esc(c.title || '巡回演唱会')}</div></div>
+            <span class="tag ${c.status === '已购票' ? 'p' : c.status === '已观看' ? 'y' : ''}">${esc(c.status)}</span>
+          </div>
+        </div>
+        <div class="ticket-body">
+          <div>📅 ${esc(c.date || '待定')} ${cd ? `<span class="countdown">${cd}</span>` : ''}</div>
+          <div>📍 ${esc([c.city, c.venue].filter(Boolean).join(' · ') || '地点待定')}</div>
+          ${c.budget ? `<div>💰 预算 ${money(c.budget)}</div>` : ''}
+          ${c.note ? `<div style="color:var(--ink-3)">💬 ${esc(c.note)}</div>` : ''}
+          <div class="ticket-foot">
+            <select class="select" data-change="concertStatus" data-id="${c.id}" style="flex:1;padding:6px 9px;font-size:11.5px">
+              ${CONCERT_STATUS.map(s => `<option ${c.status===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+            <button class="icon-btn del" data-action="delConcert" data-id="${c.id}">✕</button>
+          </div>
+        </div>
+      </div>`; }).join('')}</div>` : emptyBox('🎟️','清单还空着，把第一场想看的演唱会加进来吧')}
+  </div>`;
+}
+
+/* ---------- 事件处理（委托） ---------- */
+document.addEventListener('click', e => {
+  if(e.target.id === 'modalWrap'){ closeModal(); return; }
+  const navBtn = e.target.closest('[data-nav]');
+  if(navBtn){ go(navBtn.dataset.nav); return; }
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const a = el.dataset.action, id = el.dataset.id;
+
+  switch(a){
+    case 'checkin': {
+      const t = today();
+      if(state.checkins.includes(t)) return;
+      celebrate(el);
+      state.checkins.push(t); save(); render();
+      toast('🌱 打卡成功！连续 ' + streakOf(state.checkins) + ' 天，今天也要加油呀');
+      break;
+    }
+    case 'copyQuote': copyQuote(); break;
+    case 'nextQuote': {
+      const d = new Date();
+      const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+      const cur = state.quoteOverride && state.quoteOverride.date === today() ? state.quoteOverride.index : doy;
+      state.quoteOverride = { date:today(), index:(cur + 1) % QUOTES.length };
+      save(); render();
+      break;
+    }
+    case 'togglePlan': {
+      const p = (state.plans[today()] || []).find(x => x.id === id);
+      if(p){ p.done = !p.done; save(); render(); if(p.done) toast('✨ 又完成一件，真棒！'); }
+      break;
+    }
+    case 'delPlan': {
+      state.plans[today()] = (state.plans[today()] || []).filter(x => x.id !== id);
+      save(); render(); break;
+    }
+    case 'planFilter': ui.planFilter = el.dataset.val; render(); break;
+    case 'toggleTemplate': ui.planTemplateOpen = !ui.planTemplateOpen; render(); break;
+    case 'delTemplate': state.settings.dailyTemplate.splice(Number(el.dataset.idx), 1); save(); render(); break;
+    case 'resetTemplate': {
+      state.plans[today()] = state.settings.dailyTemplate.map(text => ({id:uid(),text,done:false,tag:'固定'}));
+      save(); render(); toast('已重置为每日固定模板'); break;
+    }
+    case 'carryOver': {
+      const y = addDays(today(), -1);
+      const un = (state.plans[y] || []).filter(p => !p.done);
+      const cur = state.plans[today()] || [];
+      un.forEach(p => cur.push({id:uid(), text:p.text, done:false, tag:p.tag}));
+      state.plans[today()] = cur; save(); render(); toast('已继承 ' + un.length + ' 件昨日未完成任务'); break;
+    }
+    case 'wordFilter': ui.wordFilter = el.dataset.val; render(); break;
+    case 'toggleWord': { const w = state.english.words.find(x => x.id === id); if(w){ w.mastered = !w.mastered; save(); render(); } break; }
+    case 'reviewWord': { const w = state.english.words.find(x => x.id === id); if(w){ w.reviewCount = (w.reviewCount||0)+1; save(); render(); toast('👍 复习 +1'); } break; }
+    case 'delWord': state.english.words = state.english.words.filter(x => x.id !== id); save(); render(); break;
+    case 'drawWord': {
+      if(!state.english.words.length){ toast('先添加几个单词吧～', true); break; }
+      ui.flashcard = state.english.words[Math.floor(Math.random()*state.english.words.length)];
+      render(); break;
+    }
+    case 'closeFlashcard': ui.flashcard = null; render(); break;
+    case 'delEnglishLog': state.english.logs = state.english.logs.filter(x => x.id !== id); save(); render(); break;
+    case 'editExam': {
+      openModal('修改考试信息','倒计时会跟着自动更新', `
+        <form data-form="examSave" class="stack" style="gap:12px">
+          <div class="field"><label>考试名称</label><input class="input" name="name" value="${esc(state.review.exam.name)}" required></div>
+          <div class="field"><label>考试日期</label><input class="input" type="date" name="date" value="${esc(state.review.exam.date)}" required></div>
+          <div class="row" style="justify-content:flex-end"><button class="btn btn-primary" type="submit">保存</button></div>
+        </form>`); break;
+    }
+    case 'toggleChapter': {
+      for(const s of state.review.subjects){ const c = s.chapters.find(x => x.id === id); if(c){ c.done = !c.done; break; } }
+      save(); render(); break;
+    }
+    case 'delChapter': {
+      const s = state.review.subjects.find(x => x.id === el.dataset.sub);
+      if(s){ s.chapters = s.chapters.filter(x => x.id !== id); save(); render(); } break;
+    }
+    case 'delSubject': state.review.subjects = state.review.subjects.filter(x => x.id !== id); save(); render(); break;
+    case 'delReviewLog': state.review.logs = state.review.logs.filter(x => x.id !== id); save(); render(); break;
+    case 'fitPreset': { const inp = document.getElementById('fitType'); if(inp) inp.value = el.dataset.val; break; }
+    case 'delFit': state.fitness.logs = state.fitness.logs.filter(x => x.id !== id); save(); render(); break;
+    case 'ledgerType': {
+      ui.ledgerType = el.dataset.val; render(); break;
+    }
+    case 'ledgerCat': {
+      const hidden = document.getElementById('ledgerCat');
+      if(hidden) hidden.value = el.dataset.val;
+      document.querySelectorAll('#ledgerCatChips .chip-opt').forEach(b => b.classList.toggle('on', b === el));
+      break;
+    }
+    case 'delLedger': state.ledger.items = state.ledger.items.filter(x => x.id !== id); save(); render(); break;
+    case 'stepCourse': {
+      const c = state.editing.courses.find(x => x.id === id);
+      if(c){ c.done = Math.max(0, Math.min(c.total, c.done + Number(el.dataset.delta))); save(); render(); } break;
+    }
+    case 'delCourse': state.editing.courses = state.editing.courses.filter(x => x.id !== id); save(); render(); break;
+    case 'delEditLog': state.editing.logs = state.editing.logs.filter(x => x.id !== id); save(); render(); break;
+    case 'pinMemo': { const m = state.memos.find(x => x.id === id); if(m){ m.pinned = !m.pinned; save(); render(); } break; }
+    case 'delMemo': state.memos = state.memos.filter(x => x.id !== id); save(); render(); break;
+    case 'editMemo': {
+      const m = state.memos.find(x => x.id === id); if(!m) return;
+      openModal('编辑小纸条','内容会自动保存在本机', `
+        <form data-form="memoEdit" data-id="${m.id}" class="stack" style="gap:11px">
+          <div class="field"><label>标题</label><input class="input" name="title" value="${esc(m.title)}" required></div>
+          <div class="field"><label>内容</label><textarea class="textarea" name="content">${esc(m.content)}</textarea></div>
+          <div class="field"><label>颜色</label><select class="select" name="color">
+            ${NOTE_COLORS.map(([c,n]) => `<option value="${c}" ${m.color===c?'selected':''}>${n}</option>`).join('')}</select></div>
+          <div class="row" style="justify-content:flex-end"><button class="btn btn-primary" type="submit">保存修改</button></div>
+        </form>`); break;
+    }
+    case 'delConcert': state.concerts = state.concerts.filter(x => x.id !== id); save(); render(); break;
+    case 'concertFilter': ui.concertFilter = el.dataset.val; render(); break;
+    case 'openSettings': {
+      openModal('数据备份与导入','数据仅存于本机浏览器，建议定期导出 JSON 备份 🌿', `
+        <div class="stack" style="gap:12px">
+          <div style="padding:14px;border-radius:14px;background:var(--mint-50);border:1px solid var(--line)">
+            <b style="font-size:13px">💾 当前本地数据概况</b>
+            <div class="muted" style="font-size:12px;line-height:1.9;margin-top:6px">
+              打卡 ${state.checkins.length} 天 · 单词 ${state.english.words.length} 个 · 账单 ${state.ledger.items.length} 笔 ·
+              备忘 ${state.memos.length} 条 · 演唱会 ${state.concerts.length} 场
+            </div>
+          </div>
+          <div class="row"><button class="btn btn-primary" data-action="exportData">⬇ 导出备份 JSON</button>
+            <button class="btn btn-soft" data-action="triggerImport">⬆ 从备份导入</button></div>
+          <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+          <div style="padding-top:12px;border-top:1px dashed var(--line)">
+            <button class="btn btn-danger btn-sm" data-action="confirmReset">⚠ 清空全部数据并重新开始</button>
+          </div>
+        </div>`); break;
+    }
+    case 'closeModal': closeModal(); break;
+    case 'exportData': {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)], {type:'application/json'}));
+      a.download = `小绿芽工作台备份_${today()}.json`;
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      toast('备份文件已导出'); break;
+    }
+    case 'triggerImport': document.getElementById('importFile').click(); break;
+    case 'confirmReset': {
+      openModal('确认清空？','此操作不可撤销，建议先导出备份', `
+        <div class="row" style="justify-content:flex-end">
+          <button class="btn btn-ghost" data-action="openSettings">再想想</button>
+          <button class="btn btn-danger" data-action="doReset">确认清空</button>
+        </div>`); break;
+    }
+    case 'doReset': {
+      state = defaultState(); ensureToday(); save(); closeModal(); render(); toast('已重置为全新工作台'); break;
+    }
+  }
+});
+
+document.addEventListener('submit', e => {
+  const form = e.target.closest('[data-form]');
+  if(!form) return;
+  e.preventDefault();
+  const f = new FormData(form);
+  const v = k => String(f.get(k) || '').trim();
+  const n = k => Number(f.get(k) || 0);
+  switch(form.dataset.form){
+    case 'planAdd': {
+      if(!v('text')) return;
+      state.plans[today()].push({id:uid(), text:v('text'), tag:v('tag') || '其他', done:false});
+      save(); render(); break;
+    }
+    case 'templateAdd': {
+      if(!v('text')) return;
+      state.settings.dailyTemplate.push(v('text')); save(); render(); break;
+    }
+    case 'wordAdd': {
+      if(!v('word') || !v('meaning')) return;
+      state.english.words.push({id:uid(), word:v('word'), meaning:v('meaning'), example:v('example'),
+        addedAt:today(), reviewCount:0, mastered:false});
+      state.english.daily[today()] = { words:(state.english.daily[today()]?.words || 0) + 1 };
+      save(); render(); toast('🔤 新单词收好啦'); break;
+    }
+    case 'englishLogAdd': {
+      if(n('minutes') <= 0) return;
+      state.english.logs.push({id:uid(), date:today(), minutes:n('minutes'), note:v('note')});
+      save(); render(); toast('📖 已记录 ' + n('minutes') + ' 分钟'); break;
+    }
+    case 'examSave': {
+      state.review.exam = { name:v('name'), date:v('date') };
+      save(); closeModal(); render(); toast('🎓 考试信息已更新'); break;
+    }
+    case 'subjectAdd': {
+      if(!v('name')) return;
+      state.review.subjects.push({id:uid(), name:v('name'), color:v('color'), chapters:[]});
+      save(); render(); break;
+    }
+    case 'chapterAdd': {
+      const s = state.review.subjects.find(x => x.id === form.dataset.sub);
+      if(s && v('title')){ s.chapters.push({id:uid(), title:v('title'), done:false}); save(); render(); }
+      break;
+    }
+    case 'reviewLogAdd': {
+      if(n('minutes') <= 0) return;
+      state.review.logs.push({id:uid(), date:today(), minutes:n('minutes'), note:v('note')});
+      save(); render(); toast('📚 复习记录已保存'); break;
+    }
+    case 'fitAdd': {
+      if(n('minutes') <= 0) return;
+      state.fitness.logs.push({id:uid(), date:today(), type:v('type'), minutes:n('minutes'), note:v('note')});
+      save(); render(); toast('💪 运动打卡成功！'); break;
+    }
+    case 'ledgerAdd': {
+      if(n('amount') <= 0) return;
+      state.ledger.items.push({id:uid(), date:v('date') || today(), type:ui.ledgerType,
+        category:v('category') || '其他', amount:n('amount'), note:v('note')});
+      ui.ledgerMonth = monthOf(v('date') || today());
+      save(); render(); toast('🧾 已记下这笔账'); break;
+    }
+    case 'courseAdd': {
+      if(!v('title') || n('total') <= 0) return;
+      state.editing.courses.push({id:uid(), title:v('title'), total:n('total'), done:0, note:v('note')});
+      save(); render(); break;
+    }
+    case 'editLogAdd': {
+      if(n('minutes') <= 0) return;
+      state.editing.logs.push({id:uid(), date:today(), minutes:n('minutes'), note:v('note')});
+      save(); render(); toast('✂️ 练习记录已保存'); break;
+    }
+    case 'memoAdd': {
+      if(!v('title')) return;
+      state.memos.push({id:uid(), title:v('title'), content:v('content'), color:v('color') || 'green',
+        pinned:false, updatedAt:new Date().toISOString()});
+      save(); render(); toast('📝 小纸条贴好啦'); break;
+    }
+    case 'memoEdit': {
+      const m = state.memos.find(x => x.id === form.dataset.id);
+      if(m){ m.title = v('title'); m.content = v('content'); m.color = v('color'); m.updatedAt = new Date().toISOString();
+        save(); closeModal(); render(); toast('已保存修改'); }
+      break;
+    }
+    case 'concertAdd': {
+      if(!v('artist')) return;
+      state.concerts.push({id:uid(), artist:v('artist'), title:v('title'), date:v('date'),
+        city:v('city'), venue:v('venue'), budget:n('budget'), status:v('status') || '想看', note:v('note')});
+      save(); render(); toast('🎤 已加入演唱会清单'); break;
+    }
+  }
+});
+
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-change]');
+  if(el){
+    const c = el.dataset.change;
+    if(c === 'ledgerMonth'){ ui.ledgerMonth = el.value; render(); }
+    if(c === 'memoColor'){ ui.memoColor = el.value; render(); }
+    if(c === 'concertStatus'){
+      const x = state.concerts.find(i => i.id === el.dataset.id);
+      if(x){ x.status = el.value; save(); render(); toast('状态已更新为「' + x.status + '」'); }
+    }
+  }
+  if(e.target.id === 'importFile'){
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const data = JSON.parse(reader.result);
+        if(!data || typeof data !== 'object' || !data.version) throw new Error('invalid');
+        state = normalizeState(data);
+        ensureToday(); save(); closeModal(); render();
+        toast('✅ 备份导入成功');
+      }catch(err){ toast('导入失败：文件格式不正确', true); }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+});
+
+document.addEventListener('input', e => {
+  if(e.target.id === 'memoSearch'){
+    ui.memoQuery = e.target.value;
+    const grid = document.getElementById('memoGrid');
+    if(grid) grid.innerHTML = memoGridHtml(memoList());
+  }
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+/* ---------- 时钟与跨天自动刷新 ---------- */
+function tickClock(){
+  const d = new Date();
+  const hm = document.getElementById('clkHM'), s = document.getElementById('clkS');
+  if(hm) hm.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  if(s) s.textContent = pad(d.getSeconds());
+}
+let lastDay = today();
+setInterval(() => {
+  tickClock();
+  if(today() !== lastDay){ lastDay = today(); ui.flashcard = null; render(); toast('🌅 新的一天开始啦，计划和激励语已更新'); }
+}, 1000);
+
+load();
+ensureToday();
+render();
+tickClock();
+</script>
+</body>
+</html>
